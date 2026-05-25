@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0b0f;
+    --bg-surface: #111318;
+    --bg-card: #16181f;
+    --bg-card-hover: #1c1f28;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(255,255,255,0.13);
+    --accent: #7c5cff;
+    --accent-2: #ff6b6b;
+    --accent-3: #00d4aa;
+    --accent-4: #ffb347;
+    --text-primary: #f0f0f5;
+    --text-secondary: #8b8d9a;
+    --text-muted: #4a4c5a;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: var(--font-display);
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* Subtle grid bg */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,92,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,92,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px 48px;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: #fff;
+    letter-spacing: -1px;
+  }
+
+  .topbar-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .topbar-subtitle {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    margin-top: 2px;
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border-accent);
+    color: var(--text-secondary);
+    background: var(--bg-card);
+  }
+
+  .badge.live {
+    border-color: rgba(0,212,170,0.3);
+    color: var(--accent-3);
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .dot-pulse {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent-3);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* ── CONTEXT BANNER ── */
+  .context-banner {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .context-item {
+    display: flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono); font-size: 12px;
+  }
+
+  .context-label { color: var(--text-muted); }
+  .context-value { color: var(--text-primary); }
+
+  .context-sep {
+    color: var(--text-muted);
+    font-size: 10px;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* ── STAT CARDS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: default;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-accent, var(--accent));
+    opacity: 0.7;
+  }
+
+  .stat-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-accent);
+  }
+
+  .stat-icon {
+    font-size: 18px;
+    margin-bottom: 14px;
+    opacity: 0.85;
+  }
+
+  .stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+  }
+
+  .stat-change {
+    position: absolute;
+    top: 16px; right: 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .change-up {
+    background: rgba(0,212,170,0.1);
+    color: var(--accent-3);
+    border: 1px solid rgba(0,212,170,0.2);
+  }
+
+  .change-down {
+    background: rgba(255,107,107,0.1);
+    color: var(--accent-2);
+    border: 1px solid rgba(255,107,107,0.2);
+  }
+
+  /* ── MAIN CONTENT GRID ── */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 768px) {
+    .content-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .panel-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .panel-action {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+    text-decoration: none;
+  }
+
+  .panel-action:hover { text-decoration: underline; }
+
+  /* ── CHART AREA ── */
+  .chart-area {
+    height: 160px;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding-top: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    background: var(--accent);
+    opacity: 0.6;
+    transition: opacity 0.2s;
+    position: relative;
+  }
+
+  .bar:hover { opacity: 1; }
+
+  .bar.highlight { opacity: 1; background: var(--accent); }
+
+  .bar-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .chart-legend {
+    display: flex; gap: 16px;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+  }
+
+  /* ── ACTIVITY FEED ── */
+  .activity-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .activity-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .activity-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .activity-content { flex: 1; }
+
+  .activity-text {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.4;
+    margin-bottom: 3px;
+  }
+
+  .activity-time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* ── LOCATION INFO ── */
+  .location-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .info-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .info-key {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .info-val {
+    font-size: 13px;
+    color: var(--text-primary);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── BOTTOM GRID ── */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .bottom-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── QUICK LINKS ── */
+  .quick-links { display: flex; flex-direction: column; gap: 8px; }
+
+  .quick-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+    cursor: pointer;
+  }
+
+  .quick-link:hover {
+    border-color: var(--border-accent);
+    background: var(--bg-card-hover);
+  }
+
+  .quick-link-arrow {
+    color: var(--text-muted);
+    font-size: 16px;
+    transition: transform 0.15s, color 0.15s;
+  }
+
+  .quick-link:hover .quick-link-arrow {
+    transform: translateX(3px);
+    color: var(--accent);
+  }
+
+  /* ── PIPELINE ── */
+  .pipeline { display: flex; flex-direction: column; gap: 8px; }
+
+  .pipeline-row {
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .pipeline-stage {
+    font-size: 12px;
+    color: var(--text-secondary);
+    width: 90px;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+  }
+
+  .pipeline-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: var(--bg-surface);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .pipeline-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .pipeline-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* entrance animation */
+  .fade-up {
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .delay-1 { animation-delay: 0.06s; }
+  .delay-2 { animation-delay: 0.12s; }
+  .delay-3 { animation-delay: 0.18s; }
+  .delay-4 { animation-delay: 0.24s; }
+  .delay-5 { animation-delay: 0.30s; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <div class="topbar fade-up">
+    <div class="topbar-left">
+      <div class="logo-mark">GL</div>
+      <div>
+        <div class="topbar-title" id="loc-name">My App</div>
+        <div class="topbar-subtitle" id="loc-id-label">—</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="badge live">
+        <span class="dot-pulse"></span>
+        Live
+      </div>
+      <div class="badge" id="user-badge">User</div>
+    </div>
+  </div>
+
+  <!-- CONTEXT BANNER -->
+  <div class="context-banner fade-up delay-1" id="context-banner">
+    <div class="context-item">
+      <span class="context-label">location_id</span>
+      <span class="context-value" id="ctx-loc-id">—</span>
+    </div>
+    <span class="context-sep">·</span>
+    <div class="context-item">
+      <span class="context-label">user</span>
+      <span class="context-value" id="ctx-user">—</span>
+    </div>
+    <span class="context-sep">·</span>
+    <div class="context-item">
+      <span class="context-label">email</span>
+      <span class="context-value" id="ctx-email">—</span>
+    </div>
+    <span class="context-sep">·</span>
+    <div class="context-item">
+      <span class="context-label">city</span>
+      <span class="context-value" id="ctx-city">—</span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="section-label">Overview</div>
+  <div class="stats-grid fade-up delay-2">
+    <div class="stat-card" style="--card-accent: #7c5cff;">
+      <div class="stat-icon">🎯</div>
+      <div class="stat-change change-up">↑ 12%</div>
+      <div class="stat-value">2,840</div>
+      <div class="stat-label">Total Contacts</div>
+    </div>
+    <div class="stat-card" style="--card-accent: #00d4aa;">
+      <div class="stat-icon">💬</div>
+      <div class="stat-change change-up">↑ 8%</div>
+      <div class="stat-value">347</div>
+      <div class="stat-label">Open Conversations</div>
+    </div>
+    <div class="stat-card" style="--card-accent: #ffb347;">
+      <div class="stat-icon">💰</div>
+      <div class="stat-change change-up">↑ 21%</div>
+      <div class="stat-value">$18.4k</div>
+      <div class="stat-label">Pipeline Value</div>
+    </div>
+    <div class="stat-card" style="--card-accent: #ff6b6b;">
+      <div class="stat-icon">📋</div>
+      <div class="stat-change change-down">↓ 3%</div>
+      <div class="stat-value">94</div>
+      <div class="stat-label">Tasks Due Today</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="content-grid fade-up delay-3">
+
+    <!-- Chart panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Contact Growth</span>
+        <button class="panel-action">View all →</button>
+      </div>
+      <div class="chart-area" id="bar-chart">
+        <!-- bars injected by JS -->
+      </div>
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background:#7c5cff"></span>New contacts</span>
+        <span style="margin-left:auto; font-size:11px; color:var(--text-muted)">Last 8 weeks</span>
+      </div>
+    </div>
+
+    <!-- Activity feed -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Recent Activity</span>
+        <button class="panel-action">See more →</button>
+      </div>
+      <div class="activity-list">
+        <div class="activity-item">
+          <span class="activity-dot" style="background:#7c5cff"></span>
+          <div class="activity-content">
+            <div class="activity-text">New contact <strong>Sarah M.</strong> added to pipeline</div>
+            <div class="activity-time">2 min ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <span class="activity-dot" style="background:#00d4aa"></span>
+          <div class="activity-content">
+            <div class="activity-text">Workflow <strong>Lead Nurture v2</strong> triggered</div>
+            <div class="activity-time">14 min ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <span class="activity-dot" style="background:#ffb347"></span>
+          <div class="activity-content">
+            <div class="activity-text">Deal <strong>$3,200</strong> moved to Proposal stage</div>
+            <div class="activity-time">1 hr ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <span class="activity-dot" style="background:#ff6b6b"></span>
+          <div class="activity-content">
+            <div class="activity-text">Appointment <strong>Demo Call</strong> booked</div>
+            <div class="activity-time">3 hr ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM GRID -->
+  <div class="bottom-grid fade-up delay-4">
+
+    <!-- Location info from URL params -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Location Info</span>
+      </div>
+      <div class="location-grid">
+        <div class="info-row">
+          <span class="info-key">Name</span>
+          <span class="info-val" id="info-name">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Email</span>
+          <span class="info-val" id="info-email">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Phone</span>
+          <span class="info-val" id="info-phone">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">City</span>
+          <span class="info-val" id="info-city">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">State</span>
+          <span class="info-val" id="info-state">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Country</span>
+          <span class="info-val" id="info-country">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pipeline stages -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Pipeline Stages</span>
+        <button class="panel-action">Open CRM →</button>
+      </div>
+      <div class="pipeline">
+        <div class="pipeline-row">
+          <span class="pipeline-stage">New Lead</span>
+          <div class="pipeline-bar-bg">
+            <div class="pipeline-bar-fill" style="width:80%; background:#7c5cff;"></div>
+          </div>
+          <span class="pipeline-count">80</span>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-stage">Contacted</span>
+          <div class="pipeline-bar-bg">
+            <div class="pipeline-bar-fill" style="width:55%; background:#00d4aa;"></div>
+          </div>
+          <span class="pipeline-count">55</span>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-stage">Proposal</span>
+          <div class="pipeline-bar-bg">
+            <div class="pipeline-bar-fill" style="width:30%; background:#ffb347;"></div>
+          </div>
+          <span class="pipeline-count">30</span>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-stage">Negotiation</span>
+          <div class="pipeline-bar-bg">
+            <div class="pipeline-bar-fill" style="width:20%; background:#ff6b6b;"></div>
+          </div>
+          <span class="pipeline-count">20</span>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-stage">Closed Won</span>
+          <div class="pipeline-bar-bg">
+            <div class="pipeline-bar-fill" style="width:12%; background:#7c5cff; opacity:0.5;"></div>
+          </div>
+          <span class="pipeline-count">12</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Read URL params injected by GHL ──────────────────────────────
+  const p = new URLSearchParams(window.location.search);
+
+  const get = (key, fallback = '—') => p.get(key) || fallback;
+
+  const fname      = get('fname');
+  const lname      = get('lname');
+  const userEmail  = get('email');
+  const locId      = get('location_id');
+  const locName    = get('location_name');
+  const locCity    = get('city');
+  const locState   = get('state');
+  const locCountry = get('country');
+  const locEmail   = get('location_email');
+  const locPhone   = get('location_phone');
+
+  const fullName = (fname !== '—' || lname !== '—')
+    ? [fname, lname].filter(v => v !== '—').join(' ')
+    : '—';
+
+  // ── Populate UI ──────────────────────────────────────────────────
+  if (locName !== '—') {
+    document.getElementById('loc-name').textContent = locName;
+    document.title = locName + ' · Dashboard';
+  }
+
+  document.getElementById('loc-id-label').textContent =
+    locId !== '—' ? 'ID: ' + locId : 'No location context';
+
+  document.getElementById('user-badge').textContent =
+    fullName !== '—' ? fullName : (userEmail !== '—' ? userEmail : 'User');
+
+  document.getElementById('ctx-loc-id').textContent = locId;
+  document.getElementById('ctx-user').textContent   = fullName;
+  document.getElementById('ctx-email').textContent  = userEmail;
+  document.getElementById('ctx-city').textContent   = locCity;
+
+  document.getElementById('info-name').textContent    = locName;
+  document.getElementById('info-email').textContent   = locEmail;
+  document.getElementById('info-phone').textContent   = locPhone;
+  document.getElementById('info-city').textContent    = locCity;
+  document.getElementById('info-state').textContent   = locState;
+  document.getElementById('info-country').textContent = locCountry;
+
+  // ── Bar chart ────────────────────────────────────────────────────
+  const chartData = [42, 68, 55, 80, 95, 72, 110, 134];
+  const labels    = ['Wk1','Wk2','Wk3','Wk4','Wk5','Wk6','Wk7','Wk8'];
+  const maxVal    = Math.max(...chartData);
+  const container = document.getElementById('bar-chart');
+
+  chartData.forEach((val, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'bar-wrap';
+
+    const bar = document.createElement('div');
+    bar.className = 'bar' + (i === chartData.length - 1 ? ' highlight' : '');
+    bar.style.height = Math.round((val / maxVal) * 130) + 'px';
+    bar.title = val + ' contacts';
+
+    const lbl = document.createElement('span');
+    lbl.className = 'bar-label';
+    lbl.textContent = labels[i];
+
+    wrap.appendChild(bar);
+    wrap.appendChild(lbl);
+    container.appendChild(wrap);
+  });
+</script>
+</body>
+</html>
